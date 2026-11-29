@@ -1,12 +1,13 @@
 import asyncio
-from fastapi import HTTPException
-from aiosqlite import connect, Row, Cursor
-from typing import ClassVar, Literal, Any
 from collections.abc import Iterable
-from enum import Enum
 from contextlib import asynccontextmanager
-from config import DATA_DIR
 from dataclasses import dataclass
+from enum import Enum
+from typing import Any, ClassVar, Literal
+
+from aiosqlite import Cursor, Row, connect
+
+from config import DATA_DIR
 
 _DBPATH = DATA_DIR / "database.db"
 
@@ -126,7 +127,7 @@ class _table(Enum):
 					raise ValueError(f"Invalid ORDER_BY value type '{type(ORDER_BY)}' given")
 				order_by_list.append(col.generate())
 			QUERY.append(f"ORDER BY {",".join(order_by_list)}")
-		elif not ORDER_BY is None:
+		elif ORDER_BY is not None:
 			raise ValueError(f"Invalid ORDER_BY type '{type(ORDER_BY)}' given")
 		#endregion
 		#region LIMIT
