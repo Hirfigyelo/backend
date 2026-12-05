@@ -14,7 +14,7 @@ import utils.cache as Cache
 import utils.connection.network as Network
 from api import router
 from api.shared import limiter
-from config import DEBUG, HOST, LOGS_DIR, PORT, PROXIED
+from config import DEBUG, HOST, LOGS_DIR, PORT, FORWARDED_ALLOW_IPS, CONTACT
 
 logger = logging.getLogger()
 
@@ -48,6 +48,7 @@ app = FastAPI(
 	lifespan=lifespan,
 	redoc_url=None,
 	docs_url="/",
+	contact=CONTACT,
 	debug=DEBUG
 )
 
@@ -68,7 +69,7 @@ app.add_middleware(SlowAPIMiddleware)
 def main():
 	# region Logging
 
-	LOGS_DIR.mkdir(mode=0o755, exist_ok=True, parents=True)
+	LOGS_DIR.mkdir(mode = 0o755, exist_ok = True, parents = True)
 
 	#region Handler and Formatter
 	def log_namer(default_name:str):
@@ -76,7 +77,7 @@ def main():
 		filename = path.basename(default_name)
 		_, _, date = filename.rpartition(".")
 		return path.join(dirname, f"{date}.log")
-	handler = TimedRotatingFileHandler(LOGS_DIR / "latest.log", when="midnight", interval=1, utc=True, backupCount=5)
+	handler = TimedRotatingFileHandler(LOGS_DIR / "latest.log", when = "midnight", interval = 1, utc = True, backupCount = 5)
 	handler.suffix = "%Y-%m-%d"
 	formatter = logging.Formatter("%(asctime)s:%(name)-30s:%(funcName)-15s:%(lineno)-3d:%(levelname)-7s:%(message)s", datefmt="%Y-%m-%d %H:%M:%S")
 	handler.setFormatter(formatter)
@@ -120,7 +121,7 @@ def main():
 	# endregion
 
 	try:
-		uvicorn_run(app, host=HOST, port=PORT, forwarded_allow_ips="*" if PROXIED else None)
+		uvicorn_run(app, host = HOST, port = PORT, forwarded_allow_ips = FORWARDED_ALLOW_IPS)
 	except Exception:
 		logger.exception("An uncaught error occurred during runtime")
 	finally:
