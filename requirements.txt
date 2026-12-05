@@ -5,6 +5,8 @@ fastapi
 python-multipart
 
 # Backend processing
+openai
+rss-reader
 bs4
 lxml
 pydantic[email]
