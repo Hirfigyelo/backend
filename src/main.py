@@ -24,8 +24,16 @@ logging.getLogger("apscheduler").setLevel(logging.WARNING)
 
 tags_metadata = [
 	{
-		"name": "sample",
-		"description": "description of tag"
+		"name": "authentication",
+		"description": "Endpoints for authenticating"
+	},
+	{
+		"name": "articles",
+		"description": "Endpoints for getting articles"
+	},
+	{
+		"name": "user",
+		"description": "Endpoints regarding user information, like favorites or followed"
 	}
 ]
 
