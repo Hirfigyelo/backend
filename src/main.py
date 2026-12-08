@@ -11,7 +11,7 @@ from slowapi.util import get_remote_address
 from uvicorn import run as uvicorn_run
 
 import utils.cache as Cache
-import utils.connection.network as Network
+import utils.network as Network
 from api import router
 from api.shared import limiter
 from config import DEBUG, HOST, LOGS_DIR, PORT, FORWARDED_ALLOW_IPS, CONTACT
