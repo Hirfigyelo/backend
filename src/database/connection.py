@@ -139,6 +139,44 @@ class _table(Enum):
 		cur = await cursor.execute(" ".join(QUERY) + ";", params)
 		return list(await cur.fetchall())
 
+	@classmethod
+	async def INSERT(
+		cls,
+		fields: dict[_table, int|str|datetime],
+		cursor: Cursor | None = None,
+		params: Iterable[Any] | None = None
+	) -> int | None:
+		if cursor is None:
+			async with transaction() as cur:
+				return await cls.INSERT(fields, cursor=cur, params=params)
+		QUERY = [
+			f"INSERT INTO {cls.t()}",
+			f"({','.join(str(i) for i in fields)})",
+			f"VALUES ({','.join('?' for _ in fields)})"
+		]
+		cur = await cursor.execute(" ".join(QUERY) + ";", params)
+		return cur.lastrowid
+
+	@classmethod
+	async def DELETE(
+		cls,
+		WHERE: str | None = None,
+		cursor: Cursor | None = None,
+		params: Iterable[Any] | None = None
+	) -> int:
+		if cursor is None:
+			async with transaction() as cur:
+				return await cls.DELETE(
+					WHERE=WHERE,
+					cursor=cur,
+					params=params
+				)
+		QUERY = [
+			f"DELETE FROM {cls.t()}",
+			f"WHERE {WHERE}"
+		]
+		cur = await cursor.execute(" ".join(QUERY) + ";", params)
+		return cur.rowcount
 
 class dbSchema:
 	class articles(_table):
