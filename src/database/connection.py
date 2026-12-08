@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any, ClassVar, Literal
+from datetime import datetime
 
 from aiosqlite import Cursor, Row, connect
 
@@ -21,9 +22,9 @@ class _table(Enum):
 		def generate(self, *added_tables: str):
 			a, b = self.table1, self.table2
 			if b not in _CONNECTIONS.get(a, ()) and a not in _CONNECTIONS.get(b, ()):
-				raise ValueError(f"There is no documented connection between {a.q()} and {b.q()}")
+				raise ValueError(f"There is no documented connection between {a} and {b}")
 
-			on = f"{a.q()} = {b.q()}"
+			on = f"{a} = {b}"
 
 			if a.t() in added_tables:
 				return f"{self.type} JOIN {b.t()} ON ({on})"
@@ -37,7 +38,7 @@ class _table(Enum):
 		direction: Literal["asc", "desc"] = "asc"
 
 		def generate(self):
-			return f"{self.column.q()} {self.direction}"
+			return f"{self.column} {self.direction}"
 
 	__table__: ClassVar[str]
 
@@ -45,11 +46,11 @@ class _table(Enum):
 	def t(cls) -> str:
 		return cls.__table__
 
-	def q(self) -> str:
+	def __str__(self) -> str:
 		return f"{self.__table__}.{self.value}"
 
 	def order(self, direction: Literal["asc", "desc"]):
-		return f"{self.q()} {direction}"
+		return f"{self} {direction}"
 
 	@classmethod
 	async def SELECT(
@@ -64,7 +65,7 @@ class _table(Enum):
 		LIMIT: int = -1,
 		cursor: Cursor | None = None,
 		params: Iterable[Any] | None = None
-	) -> Iterable[Row]:
+	) -> list[Row]:
 		if cursor is None:
 			async with transaction() as cur:
 				return await cls.SELECT(
@@ -85,7 +86,7 @@ class _table(Enum):
 		]
 		if DISTINCT:
 			QUERY.append("DISTINCT")
-		QUERY.append(",".join(i.q() for i in fields) if len(fields) > 0 else "*")
+		QUERY.append(",".join(str(i) for i in fields) if len(fields) > 0 else "*")
 
 		#region FROM
 		QUERY.append("FROM")
@@ -94,7 +95,7 @@ class _table(Enum):
 			QUERY.append(table)
 			for field in fields:
 				if field.t() != table:
-					raise ValueError(f"Table for field '{field.q()}' is not table '{table}'")
+					raise ValueError(f"Table for field '{field}' is not table '{table}'")
 		else:
 			tables = set([cls.t()])
 			for join in JOINS:
@@ -111,7 +112,7 @@ class _table(Enum):
 		#endregion
 		#region GROUP BY
 		if GROUP_BY is not None:
-			QUERY.append(f"GROUP BY {GROUP_BY.q()}")
+			QUERY.append(f"GROUP BY {GROUP_BY}")
 			if HAVING is not None:
 				QUERY.append(f"HAVING {HAVING}")
 		elif HAVING is not None:
@@ -136,7 +137,7 @@ class _table(Enum):
 		#endregion
 
 		cur = await cursor.execute(" ".join(QUERY) + ";", params)
-		return await cur.fetchall()
+		return list(await cur.fetchall())
 
 
 class dbSchema:
