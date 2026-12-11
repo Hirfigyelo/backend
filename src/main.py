@@ -15,6 +15,7 @@ import utils.network as Network
 from api import router
 from api.shared import limiter
 from config import DEBUG, HOST, LOGS_DIR, PORT, FORWARDED_ALLOW_IPS, CONTACT
+from database.connection import init_db
 
 logger = logging.getLogger()
 
@@ -39,6 +40,7 @@ tags_metadata = [
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+	await init_db()
 	await Network.start()
 	await Cache.start()
 
