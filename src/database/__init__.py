@@ -1,4 +1,4 @@
-from database.connection import _table
+from database.connection import _table, transaction as transaction
 
 #region Base
 class articles(_table):
